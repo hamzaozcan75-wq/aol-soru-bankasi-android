@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#0F2A5C</color>
+    <color name="navy_dark">#0A1F45</color>
+    <color name="blue">#1D4ED8</color>
+    <color name="blue_light">#3B82F6</color>
+    <color name="indigo">#3730A3</color>
+    <color name="amber">#D97706</color>
+    <color name="amber_bright">#F59E0B</color>
+    <color name="green">#16A34A</color>
+    <color name="green_bg">#ECFDF5</color>
+    <color name="red">#DC2626</color>
+    <color name="red_bg">#FEF2F2</color>
+    <color name="bg">#F4F6FB</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text">#0F172A</color>
+    <color name="text_soft">#334155</color>
+    <color name="muted">#64748B</color>
+    <color name="line">#E2E8F0</color>
+    <color name="line_dark">#CBD5E1</color>
+    <color name="soft_blue">#EEF4FF</color>
+    <color name="soft_amber">#FFF7E6</color>
+    <color name="soft_green">#ECFDF5</color>
+    <color name="soft_red">#FEF2F2</color>
+    <color name="white">#FFFFFF</color>
+    <color name="white_70">#B3FFFFFF</color>
+    <color name="white_15">#26FFFFFF</color>
+    <color name="white_10">#1AFFFFFF</color>
+</resources>

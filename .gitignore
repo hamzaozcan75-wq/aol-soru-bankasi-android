@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+
+# Derleme çıktıları
+*.apk
+*.aab
+dist/
+
+# İşletim sistemi
+Thumbs.db
+.DS_Store

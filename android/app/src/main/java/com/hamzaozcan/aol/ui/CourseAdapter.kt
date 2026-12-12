@@ -3,11 +3,10 @@ package com.hamzaozcan.aol.ui
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.hamzaozcan.aol.R
 import com.hamzaozcan.aol.data.Course
+import com.hamzaozcan.aol.databinding.ItemCourseBinding
 
 class CourseAdapter(
     private var items: List<Course>,
@@ -21,9 +20,8 @@ class CourseAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_course, parent, false)
-        return Holder(view)
+        val binding = ItemCourseBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return Holder(binding)
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
@@ -32,25 +30,20 @@ class CourseAdapter(
 
     override fun getItemCount(): Int = items.size
 
-    inner class Holder(view: View) : RecyclerView.ViewHolder(view) {
-        private val name: TextView = view.findViewById(R.id.txtName)
-        private val meta: TextView = view.findViewById(R.id.txtMeta)
-        private val tag: TextView = view.findViewById(R.id.txtTag)
-        private val checkFrame: View = view.findViewById(R.id.checkFrame)
-        private val imgCheck: ImageView = view.findViewById(R.id.imgCheck)
+    inner class Holder(private val binding: ItemCourseBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(course: Course) {
-            name.text = course.name
-            meta.text = "${course.usableCount} soru · ${course.terms.size} dönem"
-            tag.text = course.category
+            binding.txtName.text = course.name
+            binding.txtMeta.text = "${course.usableCount} soru · ${course.terms.size} dönem"
+            binding.txtTag.text = course.category
 
             val isSelected = course.id in selected
-            checkFrame.setBackgroundResource(
+            binding.checkFrame.setBackgroundResource(
                 if (isSelected) R.drawable.bg_check_on else R.drawable.bg_check_empty
             )
-            imgCheck.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
+            binding.imgCheck.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
 
-            itemView.setOnClickListener { onToggle(course) }
+            binding.root.setOnClickListener { onToggle(course) }
         }
     }
 }

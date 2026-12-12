@@ -1,0 +1,54 @@
+name: Hata Raporu
+description: Bir hatayı bildirin
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! Sorunu hızlı çözebilmemiz için aşağıdaki bilgileri doldurun.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Ne oldu?
+      description: Beklenen davranış ile gerçek davranışı açıklayın.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Yeniden üretim adımları
+      placeholder: |
+        1. Ana ekranda "Alıştırma" kartına dokun
+        2. ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Kaynak
+      options:
+        - Yayınlanan APK (GitHub Releases)
+        - Kendi derlediğim sürüm
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Sürüm / commit
+      placeholder: v1.1.0 veya commit kodu
+
+  - type: input
+    id: device
+    attributes:
+      label: Cihaz ve Android sürümü
+      placeholder: "örn. Samsung Galaxy A52, Android 14"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Günlükler / ekran görüntüsü
+      description: Varsa logcat çıktısı veya ekran görüntüsü ekleyin.

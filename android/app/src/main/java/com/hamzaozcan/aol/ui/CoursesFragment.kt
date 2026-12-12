@@ -6,28 +6,22 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.hamzaozcan.aol.R
 import com.hamzaozcan.aol.data.Course
 import com.hamzaozcan.aol.data.Repo
+import com.hamzaozcan.aol.databinding.FragmentCoursesBinding
 import java.util.Locale
 
-class CoursesFragment : BaseFragment(R.layout.fragment_courses) {
+class CoursesFragment : BaseFragment<FragmentCoursesBinding>(FragmentCoursesBinding::inflate) {
 
     private lateinit var adapter: CourseAdapter
     private val selectedIds = LinkedHashSet<String>()
     private var query = ""
     private var category: String? = null
-
-    private lateinit var chipRow: LinearLayout
-    private lateinit var txtCount: TextView
-    private lateinit var txtSummary: TextView
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -35,21 +29,15 @@ class CoursesFragment : BaseFragment(R.layout.fragment_courses) {
 
         selectedIds.addAll(store.selected)
 
-        chipRow = view.findViewById(R.id.chipRow)
-        txtCount = view.findViewById(R.id.txtCount)
-        txtSummary = view.findViewById(R.id.txtSelectedSummary)
-
         adapter = CourseAdapter(emptyList(), selectedIds) { course ->
             if (!selectedIds.add(course.id)) selectedIds.remove(course.id)
             refresh()
         }
 
-        val recycler = view.findViewById<RecyclerView>(R.id.recycler)
-        recycler.layoutManager = LinearLayoutManager(requireContext())
-        recycler.adapter = adapter
+        binding.recycler.layoutManager = LinearLayoutManager(requireContext())
+        binding.recycler.adapter = adapter
 
-        val search = view.findViewById<EditText>(R.id.edtSearch)
-        search.addTextChangedListener(object : TextWatcher {
+        binding.edtSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 query = s?.toString().orEmpty()
@@ -60,7 +48,7 @@ class CoursesFragment : BaseFragment(R.layout.fragment_courses) {
         })
 
         buildChips()
-        view.findViewById<Button>(R.id.btnDone).setOnClickListener {
+        binding.btnDone.setOnClickListener {
             store.setSelected(selectedIds)
             back()
         }
@@ -92,14 +80,14 @@ class CoursesFragment : BaseFragment(R.layout.fragment_courses) {
             styleChips()
             refresh()
         }
-        chipRow.addView(chip)
+        binding.chipRow.addView(chip)
     }
 
     private fun styleChips() {
         val categories = Repo.courses.values.map { it.category }.distinct().sorted()
         val labels = mutableListOf<String?>(null).apply { addAll(categories) }
-        for (i in 0 until chipRow.childCount) {
-            val chip = chipRow.getChildAt(i) as TextView
+        for (i in 0 until binding.chipRow.childCount) {
+            val chip = binding.chipRow.getChildAt(i) as TextView
             val value = labels.getOrNull(i)
             val active = value == category
             chip.setBackgroundResource(if (active) R.drawable.bg_chip_on else R.drawable.bg_chip)
@@ -122,11 +110,11 @@ class CoursesFragment : BaseFragment(R.layout.fragment_courses) {
             .sortedWith(compareBy({ it.category }, { it.level }, { it.name }))
 
         adapter.submit(list)
-        txtCount.text = "${list.size} ders gösteriliyor"
+        binding.txtCount.text = "${list.size} ders gösteriliyor"
 
         val selectedCourses = Repo.selectedCourses(selectedIds)
         val questionTotal = selectedCourses.sumOf { it.usableCount }
-        txtSummary.text =
+        binding.txtSelectedSummary.text =
             if (selectedCourses.isEmpty()) "0 ders"
             else "${selectedCourses.size} ders · ${formatNumber(questionTotal)} soru"
     }

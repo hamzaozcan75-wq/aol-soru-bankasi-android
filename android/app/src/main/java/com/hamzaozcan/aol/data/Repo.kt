@@ -1,11 +1,11 @@
 package com.hamzaozcan.aol.data
 
 import android.content.Context
-import org.json.JSONObject
 
 /**
  * assets/questions.json dosyasını belleğe yükler ve ders/soru sorgularını sağlar.
  * Veri küçük olduğu için (yaklaşık 1,5 MB) tek seferlik yükleme yeterlidir.
+ * JSON çözümlemesi [BankParser]'a devredilmiştir; böylece yükleme mantığı test edilebilir kalır.
  */
 object Repo {
 
@@ -30,69 +30,24 @@ object Repo {
         if (loaded) return
 
         val json = context.assets.open("questions.json").bufferedReader().use { it.readText() }
-        val root = JSONObject(json)
-        val metaJson = root.getJSONObject("meta")
-        val totals = metaJson.getJSONObject("totals")
+        apply(BankParser.parse(json))
+    }
 
-        val terms = ArrayList<TermInfo>()
-        val termArray = metaJson.getJSONArray("terms")
-        for (i in 0 until termArray.length()) {
-            val item = termArray.getJSONObject(i)
-            val info = TermInfo(
-                id = item.getString("id"),
-                label = item.getString("label"),
-                short = item.getString("short")
-            )
-            terms.add(info)
-            termNames[info.id] = info.short
-        }
+    /** Çözümlenmiş bankayı indekslere işler; [load] ve birim testleri tarafından kullanılır. */
+    @Synchronized
+    fun apply(bank: ParsedBank) {
+        if (loaded) return
 
-        meta = Meta(
-            source = metaJson.getString("source"),
-            totalQuestions = totals.getInt("questions"),
-            totalCourses = totals.getInt("courses"),
-            terms = terms
-        )
+        meta = bank.meta
+        for (term in bank.meta.terms) termNames[term.id] = term.short
 
-        val courseArray = root.getJSONArray("courses")
-        for (i in 0 until courseArray.length()) {
-            val item = courseArray.getJSONObject(i)
-            val termList = ArrayList<String>()
-            val termsJson = item.getJSONArray("terms")
-            for (t in 0 until termsJson.length()) termList.add(termsJson.getString(t))
-
-            val course = Course(
-                id = item.getString("id"),
-                name = item.getString("name"),
-                category = item.getString("category"),
-                level = if (item.isNull("level")) 0 else item.getInt("level"),
-                selective = item.optBoolean("selective", false),
-                terms = termList,
-                questionCount = item.optInt("questionCount", 0),
-                usableCount = item.optInt("usableCount", 0)
-            )
+        for (course in bank.courses) {
             courses[course.id] = course
             questionsByCourse[course.id] = ArrayList()
             usableByCourse[course.id] = ArrayList()
         }
 
-        val questionArray = root.getJSONArray("questions")
-        for (i in 0 until questionArray.length()) {
-            val item = questionArray.getJSONObject(i)
-            val optionsJson = item.getJSONArray("options")
-            val options = ArrayList<String>(4)
-            for (o in 0 until optionsJson.length()) options.add(optionsJson.getString(o))
-
-            val question = Question(
-                id = item.getString("id"),
-                courseId = item.getString("courseId"),
-                term = item.getString("term"),
-                number = item.getInt("number"),
-                stem = item.getString("stem"),
-                options = options,
-                answer = item.getInt("answer"),
-                usable = item.optBoolean("usable", true)
-            )
+        for (question in bank.questions) {
             questionsByCourse[question.courseId]?.add(question)
             if (question.usable) usableByCourse[question.courseId]?.add(question)
             byId[question.id] = question

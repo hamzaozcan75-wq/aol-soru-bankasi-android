@@ -3,14 +3,12 @@ package com.hamzaozcan.aol.ui
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.Spinner
-import com.hamzaozcan.aol.R
+import android.widget.Toast
 import com.hamzaozcan.aol.data.Course
 import com.hamzaozcan.aol.data.Repo
+import com.hamzaozcan.aol.databinding.FragmentExamSetupBinding
 
-class ExamSetupFragment : BaseFragment(R.layout.fragment_exam_setup) {
+class ExamSetupFragment : BaseFragment<FragmentExamSetupBinding>(FragmentExamSetupBinding::inflate) {
 
     private var courses: List<Course> = emptyList()
     private var term: String? = null
@@ -20,46 +18,41 @@ class ExamSetupFragment : BaseFragment(R.layout.fragment_exam_setup) {
         header("Sınav Simülasyonu", "Gerçek sınav koşullarında dene", showBack = true)
 
         courses = Repo.selectedCourses(store.selected)
-        val emptyCard = view.findViewById<View>(R.id.emptyCard)
-        val formArea = view.findViewById<View>(R.id.formArea)
-        val start = view.findViewById<Button>(R.id.btnStart)
-        val spinner = view.findViewById<Spinner>(R.id.spinnerCourse)
 
         if (courses.isEmpty()) {
-            emptyCard.visibility = View.VISIBLE
-            formArea.visibility = View.GONE
-            start.isEnabled = false
-            start.alpha = 0.5f
-            view.findViewById<Button>(R.id.btnGoCourses).setOnClickListener {
-                open(CoursesFragment())
-            }
+            binding.emptyCard.visibility = View.VISIBLE
+            binding.formArea.visibility = View.GONE
+            binding.btnStart.isEnabled = false
+            binding.btnStart.alpha = 0.5f
+            binding.btnGoCourses.setOnClickListener { open(CoursesFragment()) }
             return
         }
 
-        spinner.adapter = ArrayAdapter(
+        binding.spinnerCourse.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
             courses.map { it.name }
         )
 
-        renderTerms(view.findViewById(R.id.termRow))
+        renderTerms()
 
-        start.setOnClickListener {
-            val course = courses.getOrNull(spinner.selectedItemPosition) ?: return@setOnClickListener
+        binding.btnStart.setOnClickListener {
+            val course = courses.getOrNull(binding.spinnerCourse.selectedItemPosition)
+                ?: return@setOnClickListener
             val available = Repo.usableQuestions(course.id)
                 .count { term == null || it.term == term }
             if (available == 0) {
-                android.widget.Toast.makeText(requireContext(), "Bu derste kullanılabilir soru yok.", android.widget.Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Bu derste kullanılabilir soru yok.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             open(QuestionFragment.newExam(course.id, term))
         }
     }
 
-    private fun renderTerms(row: LinearLayout) {
-        TermChips.render(row, term) { selected ->
+    private fun renderTerms() {
+        TermChips.render(binding.termRow, term) { selected ->
             term = selected
-            renderTerms(row)
+            renderTerms()
         }
     }
 }

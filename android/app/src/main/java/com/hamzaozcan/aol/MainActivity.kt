@@ -2,22 +2,44 @@ package com.hamzaozcan.aol
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
 import com.hamzaozcan.aol.data.Repo
 import com.hamzaozcan.aol.data.Store
+import com.hamzaozcan.aol.databinding.ActivityMainBinding
 import com.hamzaozcan.aol.ui.HomeFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityMainBinding
     lateinit var store: Store
         private set
 
+    /** Fragment yığını boşken devre dışı kalır; sistemin varsayılan davranışı (uygulamayı kapat) işler. */
+    private lateinit var backCallback: OnBackPressedCallback
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         store = Store(this)
+
+        backCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                supportFragmentManager.popBackStack()
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, backCallback)
+        supportFragmentManager.addOnBackStackChangedListener {
+            backCallback.isEnabled = supportFragmentManager.backStackEntryCount > 0
+        }
 
         if (savedInstanceState != null) {
             // Süreç öldürülüp geri yüklendiyse fragment'lar Repo'ya erişmeden
@@ -26,39 +48,32 @@ class MainActivity : AppCompatActivity() {
                 try {
                     Repo.load(applicationContext)
                 } catch (t: Throwable) {
-                    android.widget.Toast.makeText(
-                        this,
-                        "Soru bankası yüklenemedi: ${t.message}",
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(this, loadErrorMessage(t), Toast.LENGTH_LONG).show()
                 }
             }
-            findViewById<View>(R.id.loading).visibility = View.GONE
+            binding.loading.visibility = View.GONE
             return
         }
 
-        Thread {
-            var error: Throwable? = null
-            try {
-                Repo.load(applicationContext)
-            } catch (t: Throwable) {
-                error = t
+        // JSON yükleme arka planda; sonuç ana iş parçacığında değerlendirilir.
+        lifecycleScope.launch {
+            val error = runCatching {
+                withContext(Dispatchers.IO) { Repo.load(applicationContext) }
+            }.exceptionOrNull()
+
+            binding.loading.visibility = View.GONE
+            if (error != null) {
+                Toast.makeText(this@MainActivity, loadErrorMessage(error), Toast.LENGTH_LONG).show()
+                return@launch
             }
-            runOnUiThread {
-                findViewById<View>(R.id.loading).visibility = View.GONE
-                if (error != null) {
-                    android.widget.Toast.makeText(
-                        this,
-                        "Soru bankası yüklenemedi: ${error.message}",
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
-                }
-                supportFragmentManager.beginTransaction()
-                    .replace(R.id.container, HomeFragment())
-                    .commitAllowingStateLoss()
-            }
-        }.start()
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.container, HomeFragment())
+                .commitAllowingStateLoss()
+        }
     }
+
+    private fun loadErrorMessage(t: Throwable): String =
+        "Soru bankası yüklenemedi: ${t.message ?: t.javaClass.simpleName}"
 
     /** Yeni ekranı yığına ekler; geri tuşu önceki ekrana döner. */
     fun push(fragment: Fragment) {
@@ -85,13 +100,4 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun canGoBack(): Boolean = supportFragmentManager.backStackEntryCount > 0
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (canGoBack()) {
-            super.onBackPressed()
-        } else {
-            finish()
-        }
-    }
 }

@@ -1,13 +1,11 @@
 package com.hamzaozcan.aol.ui
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.hamzaozcan.aol.R
 import com.hamzaozcan.aol.data.Question
 import com.hamzaozcan.aol.data.Repo
+import com.hamzaozcan.aol.databinding.ItemCollectionBinding
 
 class CollectionAdapter(
     private val items: List<Question>,
@@ -15,9 +13,8 @@ class CollectionAdapter(
 ) : RecyclerView.Adapter<CollectionAdapter.Holder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_collection, parent, false)
-        return Holder(view)
+        val binding = ItemCollectionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return Holder(binding)
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
@@ -26,16 +23,13 @@ class CollectionAdapter(
 
     override fun getItemCount(): Int = items.size
 
-    inner class Holder(view: View) : RecyclerView.ViewHolder(view) {
-        private val course: TextView = view.findViewById(R.id.txtCourse)
-        private val term: TextView = view.findViewById(R.id.txtTerm)
-        private val stem: TextView = view.findViewById(R.id.txtStem)
+    inner class Holder(private val binding: ItemCollectionBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(question: Question) {
-            course.text = Repo.course(question.courseId)?.name ?: "Ders"
-            term.text = Repo.termName(question.term)
-            stem.text = question.stem
-            itemView.setOnClickListener {
+            binding.txtCourse.text = Repo.course(question.courseId)?.name ?: "Ders"
+            binding.txtTerm.text = Repo.termName(question.term)
+            binding.txtStem.text = question.stem
+            binding.root.setOnClickListener {
                 val position = bindingAdapterPosition
                 if (position != RecyclerView.NO_POSITION) onClick(position)
             }

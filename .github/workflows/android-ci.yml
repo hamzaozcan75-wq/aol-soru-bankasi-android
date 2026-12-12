@@ -1,0 +1,39 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Derle ve test et
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: JDK 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle önbelleğini hazırla
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Birim testleri çalıştır
+        run: ./gradlew testDebugUnitTest
+
+      - name: Debug APK derle
+        run: ./gradlew assembleDebug
+
+      - name: APK'yı derleme çıktısı olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk

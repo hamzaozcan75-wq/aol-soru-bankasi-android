@@ -1,14 +1,12 @@
 package com.hamzaozcan.aol.ui
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.hamzaozcan.aol.R
 import com.hamzaozcan.aol.data.Question
+import com.hamzaozcan.aol.databinding.ItemReviewBinding
 
 data class ReviewItem(
     val number: Int,
@@ -24,9 +22,8 @@ class ReviewAdapter(
 ) : RecyclerView.Adapter<ReviewAdapter.Holder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_review, parent, false)
-        return Holder(view)
+        val binding = ItemReviewBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return Holder(binding)
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
@@ -35,18 +32,14 @@ class ReviewAdapter(
 
     override fun getItemCount(): Int = items.size
 
-    inner class Holder(view: View) : RecyclerView.ViewHolder(view) {
-        private val number: TextView = view.findViewById(R.id.txtNumber)
-        private val stem: TextView = view.findViewById(R.id.txtReviewStem)
-        private val answers: TextView = view.findViewById(R.id.txtReviewAnswers)
-        private val status: ImageView = view.findViewById(R.id.imgStatus)
+    inner class Holder(private val binding: ItemReviewBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: ReviewItem) {
-            number.text = item.number.toString()
-            stem.text = item.question.stem
+            binding.txtNumber.text = item.number.toString()
+            binding.txtReviewStem.text = item.question.stem
 
             val correctLetter = ('A' + item.question.answer).toString()
-            answers.text = if (item.chosen < 0) {
+            binding.txtReviewAnswers.text = if (item.chosen < 0) {
                 "Boş · Doğru: $correctLetter"
             } else {
                 val chosenLetter = ('A' + item.chosen).toString()
@@ -55,23 +48,23 @@ class ReviewAdapter(
 
             when {
                 item.chosen < 0 -> {
-                    status.setImageResource(R.drawable.ic_info)
-                    status.setColorFilter(ContextCompat.getColor(itemView.context, R.color.muted))
+                    binding.imgStatus.setImageResource(R.drawable.ic_info)
+                    binding.imgStatus.setColorFilter(ContextCompat.getColor(binding.root.context, R.color.muted))
                 }
 
                 item.correct -> {
-                    status.setImageResource(R.drawable.ic_check)
-                    status.setColorFilter(ContextCompat.getColor(itemView.context, R.color.green))
+                    binding.imgStatus.setImageResource(R.drawable.ic_check)
+                    binding.imgStatus.setColorFilter(ContextCompat.getColor(binding.root.context, R.color.green))
                 }
 
                 else -> {
-                    status.setImageResource(R.drawable.ic_wrong)
-                    status.setColorFilter(ContextCompat.getColor(itemView.context, R.color.red))
+                    binding.imgStatus.setImageResource(R.drawable.ic_wrong)
+                    binding.imgStatus.setColorFilter(ContextCompat.getColor(binding.root.context, R.color.red))
                 }
             }
 
             onClick?.let { callback ->
-                itemView.setOnClickListener { callback(item) }
+                binding.root.setOnClickListener { callback(item) }
             }
         }
     }

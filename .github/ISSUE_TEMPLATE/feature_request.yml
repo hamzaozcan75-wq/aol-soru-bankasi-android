@@ -1,0 +1,25 @@
+name: Özellik İsteği
+description: Yeni bir özellik önerin
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Hangi sorunu çözüyor?
+      description: Hangi ihtiyaç veya rahatsızlık bu özelliği gerekli kılıyor?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Önerin
+      description: Özelliğin nasıl çalışmasını istersin?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatifler
+      description: Düşündüğün başka yaklaşımlar var mı?

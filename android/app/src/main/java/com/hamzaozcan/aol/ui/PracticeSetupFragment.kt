@@ -3,16 +3,15 @@ package com.hamzaozcan.aol.ui
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.Spinner
-import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.hamzaozcan.aol.R
 import com.hamzaozcan.aol.data.Course
 import com.hamzaozcan.aol.data.Repo
+import com.hamzaozcan.aol.databinding.FragmentPracticeSetupBinding
 
-class PracticeSetupFragment : BaseFragment(R.layout.fragment_practice_setup) {
+class PracticeSetupFragment :
+    BaseFragment<FragmentPracticeSetupBinding>(FragmentPracticeSetupBinding::inflate) {
 
     private var courses: List<Course> = emptyList()
     private var count = 10
@@ -23,61 +22,52 @@ class PracticeSetupFragment : BaseFragment(R.layout.fragment_practice_setup) {
         header("Alıştırma", "Anında geri bildirimle çalış", showBack = true)
 
         courses = Repo.selectedCourses(store.selected)
-        val emptyCard = view.findViewById<View>(R.id.emptyCard)
-        val formArea = view.findViewById<View>(R.id.formArea)
-        val start = view.findViewById<Button>(R.id.btnStart)
-        val spinner = view.findViewById<Spinner>(R.id.spinnerCourse)
 
         if (courses.isEmpty()) {
-            emptyCard.visibility = View.VISIBLE
-            formArea.visibility = View.GONE
-            start.isEnabled = false
-            start.alpha = 0.5f
-            view.findViewById<Button>(R.id.btnGoCourses).setOnClickListener {
-                open(CoursesFragment())
-            }
+            binding.emptyCard.visibility = View.VISIBLE
+            binding.formArea.visibility = View.GONE
+            binding.btnStart.isEnabled = false
+            binding.btnStart.alpha = 0.5f
+            binding.btnGoCourses.setOnClickListener { open(CoursesFragment()) }
             return
         }
 
-        spinner.adapter = ArrayAdapter(
+        binding.spinnerCourse.adapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
             courses.map { it.name }
         )
 
-        renderTerms(view.findViewById(R.id.termRow))
+        renderTerms()
 
-        val chip10 = view.findViewById<TextView>(R.id.chip10)
-        val chip20 = view.findViewById<TextView>(R.id.chip20)
-        val chipAll = view.findViewById<TextView>(R.id.chipAll)
+        binding.chip10.setOnClickListener { count = 10; styleChips() }
+        binding.chip20.setOnClickListener { count = 20; styleChips() }
+        binding.chipAll.setOnClickListener { count = 0; styleChips() }
+        styleChips()
 
-        chip10.setOnClickListener { count = 10; styleChips(chip10, chip20, chipAll) }
-        chip20.setOnClickListener { count = 20; styleChips(chip10, chip20, chipAll) }
-        chipAll.setOnClickListener { count = 0; styleChips(chip10, chip20, chipAll) }
-        styleChips(chip10, chip20, chipAll)
-
-        start.setOnClickListener {
-            val course = courses.getOrNull(spinner.selectedItemPosition) ?: return@setOnClickListener
+        binding.btnStart.setOnClickListener {
+            val course = courses.getOrNull(binding.spinnerCourse.selectedItemPosition)
+                ?: return@setOnClickListener
             val available = Repo.usableQuestions(course.id)
                 .count { term == null || it.term == term }
             val take = if (count == 0) available else minOf(count, available)
             if (take == 0) {
-                android.widget.Toast.makeText(requireContext(), "Bu derste kullanılabilir soru yok.", android.widget.Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Bu derste kullanılabilir soru yok.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             open(QuestionFragment.newPractice(course.id, take, term))
         }
     }
 
-    private fun renderTerms(row: LinearLayout) {
-        TermChips.render(row, term) { selected ->
+    private fun renderTerms() {
+        TermChips.render(binding.termRow, term) { selected ->
             term = selected
-            renderTerms(row)
+            renderTerms()
         }
     }
 
-    private fun styleChips(chip10: TextView, chip20: TextView, chipAll: TextView) {
-        val views = listOf(chip10, chip20, chipAll)
+    private fun styleChips() {
+        val views = listOf(binding.chip10, binding.chip20, binding.chipAll)
         val actives = listOf(count == 10, count == 20, count == 0)
         views.forEachIndexed { index, chip ->
             val active = actives[index]

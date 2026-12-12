@@ -2,16 +2,15 @@ package com.hamzaozcan.aol.ui
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
-import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.hamzaozcan.aol.R
 import com.hamzaozcan.aol.data.Repo
+import com.hamzaozcan.aol.databinding.FragmentResultBinding
+import kotlin.math.roundToInt
 
-class ResultFragment : BaseFragment(R.layout.fragment_result) {
+class ResultFragment : BaseFragment<FragmentResultBinding>(FragmentResultBinding::inflate) {
 
     companion object {
         const val ARG_MODE = "mode"
@@ -54,16 +53,16 @@ class ResultFragment : BaseFragment(R.layout.fragment_result) {
         }
 
         val total = questions.size
-        val score = Math.round(correct * 100.0 / total).toInt()
+        val score = (correct * 100.0 / total).roundToInt()
         val passed = score >= 45
         val course = Repo.course(courseId)
 
-        view.findViewById<TextView>(R.id.txtScore).text = score.toString()
-        view.findViewById<TextView>(R.id.txtCorrect).text = correct.toString()
-        view.findViewById<TextView>(R.id.txtWrong).text = wrong.toString()
-        view.findViewById<TextView>(R.id.txtEmpty).text = empty.toString()
+        binding.txtScore.text = score.toString()
+        binding.txtCorrect.text = correct.toString()
+        binding.txtWrong.text = wrong.toString()
+        binding.txtEmpty.text = empty.toString()
 
-        val tag = view.findViewById<TextView>(R.id.txtResultTag)
+        val tag = binding.txtResultTag
         if (timeout) {
             tag.text = "SÜRE BİTTİ"
             tag.setBackgroundResource(R.drawable.bg_tag_amber)
@@ -78,8 +77,7 @@ class ResultFragment : BaseFragment(R.layout.fragment_result) {
             tag.setTextColor(ContextCompat.getColor(requireContext(), R.color.red))
         }
 
-        val message = view.findViewById<TextView>(R.id.txtResultMessage)
-        message.text = when {
+        binding.txtResultMessage.text = when {
             timeout && passed -> "Süre doldu ama barajı geçtin!"
             timeout -> "Süre doldu. Tekrar deneyebilirsin."
             passed -> "Tebrikler, dersi geçtin!"
@@ -91,13 +89,12 @@ class ResultFragment : BaseFragment(R.layout.fragment_result) {
             course != null -> "${course.name} · " + if (mode == QuestionFragment.MODE_EXAM) "Sınav simülasyonu" else "Alıştırma"
             else -> "Test sonucu"
         }
-        view.findViewById<TextView>(R.id.txtResultCourse).text = description
+        binding.txtResultCourse.text = description
 
-        val recycler = view.findViewById<RecyclerView>(R.id.recycler)
-        recycler.layoutManager = LinearLayoutManager(requireContext())
-        recycler.adapter = ReviewAdapter(review) { item -> showDetail(item) }
+        binding.recycler.layoutManager = LinearLayoutManager(requireContext())
+        binding.recycler.adapter = ReviewAdapter(review) { item -> showDetail(item) }
 
-        val secondary = view.findViewById<Button>(R.id.btnSecondary)
+        val secondary = binding.btnSecondary
         val needsPractice = total - correct
         if (needsPractice > 0) {
             secondary.visibility = View.VISIBLE
@@ -112,7 +109,7 @@ class ResultFragment : BaseFragment(R.layout.fragment_result) {
             secondary.visibility = View.GONE
         }
 
-        view.findViewById<Button>(R.id.btnHome).setOnClickListener { goHome() }
+        binding.btnHome.setOnClickListener { goHome() }
     }
 
     private fun showDetail(item: ReviewItem) {
